@@ -411,24 +411,21 @@ DEFINE_TEST(test_64roundtrip_after_remove_changes_type) {
 }
 }  // namespace
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_64map32bitvals),
-        cmocka_unit_test(test_64mapempty),
-        cmocka_unit_test(test_64mapemptyinput),
-        cmocka_unit_test(test_64maphighvals),
-        cmocka_unit_test(test_64mapinvalidsize),
-        cmocka_unit_test(test_64mapkeytoosmall),
-        cmocka_unit_test(test_64mapsizetoosmall),
-        cmocka_unit_test(test_64mapspreadvals),
-        cmocka_unit_test(test_64maprunbitsetvals),
-        cmocka_unit_test(test_64deseroverlappingkeys),
-        cmocka_unit_test(test_64deseroverlappingupper32),
-        cmocka_unit_test(test_64truncated_every_prefix),
-        cmocka_unit_test(test_64run_past_container_end),
-        cmocka_unit_test(test_64deserdecreasingkeys),
-        cmocka_unit_test(test_64deseremptybucket),
-        cmocka_unit_test(test_64roundtrip_after_remove_changes_type),
-    };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(roaring64_serialization) {
+    ROARING_TEST(test_64map32bitvals);
+    ROARING_TEST(test_64mapempty);
+    ROARING_TEST(test_64mapemptyinput);
+    ROARING_TEST(test_64maphighvals);
+    ROARING_TEST(test_64mapinvalidsize);
+    ROARING_TEST(test_64mapkeytoosmall);
+    ROARING_TEST(test_64mapsizetoosmall);
+    ROARING_TEST(test_64mapspreadvals);
+    ROARING_TEST(test_64maprunbitsetvals);
+    ROARING_TEST(test_64deseroverlappingkeys);
+    ROARING_TEST(test_64deseroverlappingupper32);
+    ROARING_TEST(test_64truncated_every_prefix);
+    ROARING_TEST(test_64run_past_container_end);
+    ROARING_TEST(test_64deserdecreasingkeys);
+    ROARING_TEST(test_64deseremptybucket);
+    ROARING_TEST(test_64roundtrip_after_remove_changes_type);
 }

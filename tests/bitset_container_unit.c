@@ -335,20 +335,16 @@ DEFINE_TEST(min_max_test) {
     bitset_container_free(B);
 }
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(hamming_test),
-        cmocka_unit_test(test_bitset_lenrange_cardinality),
-        cmocka_unit_test(printf_test),
-        cmocka_unit_test(set_get_test),
-        cmocka_unit_test(and_or_test),
-        cmocka_unit_test(xor_test),
-        cmocka_unit_test(andnot_test),
-        cmocka_unit_test(to_uint32_array_test),
-        cmocka_unit_test(select_test),
-        cmocka_unit_test(min_max_test),
-        cmocka_unit_test(test_bitset_compute_cardinality),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(bitset_container_unit) {
+    ROARING_TEST(hamming_test);
+    ROARING_TEST(test_bitset_lenrange_cardinality);
+    ROARING_TEST(printf_test);
+    ROARING_TEST(set_get_test);
+    ROARING_TEST(and_or_test);
+    ROARING_TEST(xor_test);
+    ROARING_TEST(andnot_test);
+    ROARING_TEST(to_uint32_array_test);
+    ROARING_TEST(select_test);
+    ROARING_TEST(min_max_test);
+    ROARING_TEST(test_bitset_compute_cardinality);
 }

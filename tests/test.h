@@ -1,28 +1,64 @@
-//
-// This test.h file is included by all the unit tests.
-//
-// It contains helpers for working with the cmocka unit tests.  Since that is
-// a third party file, putting common macros and functions here is better
-// than changing it.
-//
+#pragma once
 
-#include <setjmp.h>
-#include <stdarg.h>
+#include <inttypes.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #ifdef __cplusplus
-//
-// It's generally not good to span a header file with `extern "C"`, but
-// this is how the cpp_unit.cpp test was doing it.  cmocka.h apparently
-// only has #ifdefs for extern "C" under MSC (?)
-//
-extern "C" {
-#include <cmocka.h>
-}
+#define ROARING_EXTERN extern "C"
 #else
-#include <cmocka.h>
+#define ROARING_EXTERN extern
 #endif
+
+typedef void (*roaring_test_fn)(void**);
+typedef int (*roaring_hook_fn)(void**);
+
+ROARING_EXTERN void roaring_register_test(const char* suite, const char* name,
+                                          const char* file, int line,
+                                          roaring_test_fn test,
+                                          roaring_hook_fn setup,
+                                          roaring_hook_fn teardown,
+                                          void* state);
+ROARING_EXTERN void roaring_test_failure(const char* file, int line,
+                                         const char* format, ...);
+
+#define ROARING_SUITE(name) \
+    ROARING_EXTERN void roaring_register_##name(const char* suite)
+#define ROARING_TEST_WITH_TEARDOWN(name, teardown)                      \
+    roaring_register_test(suite, #name, __FILE__, __LINE__, name, NULL, \
+                          teardown, NULL)
+#define ROARING_TEST(name) ROARING_TEST_WITH_TEARDOWN(name, NULL)
+
+#if defined(__cplusplus) || \
+    (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L)
+#define DEFINE_TEST(name) static void name(void**)
+#else
+#define DEFINE_TEST(name) static void name(void** state)
+#endif
+
+#define fail_msg(...) roaring_test_failure(__FILE__, __LINE__, __VA_ARGS__)
+#define assert_true(expr)                   \
+    do {                                    \
+        if (!(expr)) fail_msg("%s", #expr); \
+    } while (0)
+#define assert_false(expr) assert_true(!(expr))
+#define assert_non_null(expr) assert_true((expr) != NULL)
+#define assert_null(expr) assert_true((expr) == NULL)
+#define assert_ptr_equal(a, b) assert_true((a) == (b))
+#define assert_ptr_not_equal(a, b) assert_true((a) != (b))
+#define assert_int_equal(a, b)                                          \
+    do {                                                                \
+        const uintmax_t actual_ = (uintmax_t)(a);                       \
+        const uintmax_t expected_ = (uintmax_t)(b);                     \
+        if (actual_ != expected_)                                       \
+            fail_msg("%s != %s (%" PRIuMAX " != %" PRIuMAX ")", #a, #b, \
+                     actual_, expected_);                               \
+    } while (0)
+#define assert_int_not_equal(a, b) assert_true((uintmax_t)(a) != (uintmax_t)(b))
+#define assert_uint_in_range(v, lo, hi) assert_true((lo) <= (v) && (v) <= (hi))
+#define assert_memory_equal(a, b, len) assert_true(memcmp(a, b, len) == 0)
+#define assert_string_equal(a, b) assert_true(strcmp(a, b) == 0)
 
 #define DESCRIBE_TEST fprintf(stderr, "--- %s\n", __func__)
 
@@ -33,35 +69,3 @@ extern "C" {
             fail_msg("internal validation failed: %s", internal_reason_buf); \
         }                                                                    \
     } while (0)
-
-// The "cmocka" test functions are supposed to look like:
-//
-//      void test_function(void **state)
-//
-// Originally the C tests would declare it like:
-//
-//      void test_function()
-//
-// But in C++ that would not match the type, so the C++ tests declared as:
-//
-//      void test_function(void **)
-//
-// There's a problem if you're trying to write code that will compile in
-// either C or C++, because it's not legal in C99 to not name a parameter...
-// and if you give it a name, then there will be complaints that the paramter
-// is not used.
-//
-// Disabling bad cast warnings in C++ defeats the point of compiling in C++,
-// and knowing when parameters aren't referenced is useful even in tests.  So
-// rather than disabling warnings, this defines a macro to declare the tests.
-//
-#ifdef __cplusplus
-#define DEFINE_TEST(name) static void name(void **)
-#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
-// In C23, `void name()` declares a function taking no arguments, which is
-// incompatible with cmocka's `void (*)(void **)`. C23 lets us name the
-// parameter and mark it unused to keep the cmocka-compatible signature.
-#define DEFINE_TEST(name) static void name([[maybe_unused]] void **state)
-#else
-#define DEFINE_TEST(name) static void name()
-#endif

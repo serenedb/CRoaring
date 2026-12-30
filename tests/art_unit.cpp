@@ -33,7 +33,7 @@ void assert_key_eq(const art_key_chunk_t* key1, const art_key_chunk_t* key2) {
             print_key(key2);
             printf("\n");
 
-            fail();
+            fail_msg("unexpected key");
         }
     }
 }
@@ -197,11 +197,6 @@ DEFINE_TEST(test_art_erase_all) {
 }
 
 DEFINE_TEST(test_art_is_empty) {
-    std::vector<const char*> keys = {
-        "000001", "000002", "000003", "000004", "001005",
-    };
-    std::vector<art_val_t> values = {1, 2, 3, 4, 5};
-
     art_t art;
     art_init_cleared(&art);
     assert_art_valid(&art);
@@ -900,24 +895,21 @@ DEFINE_TEST(test_art_copy) {
 
 }  // namespace
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_art_simple),
-        cmocka_unit_test(test_art_erase_all),
-        cmocka_unit_test(test_art_is_empty),
-        cmocka_unit_test(test_art_iterator_next),
-        cmocka_unit_test(test_art_iterator_prev),
-        cmocka_unit_test(test_art_iterator_lower_bound),
-        cmocka_unit_test(test_art_lower_bound),
-        cmocka_unit_test(test_art_upper_bound),
-        cmocka_unit_test(test_art_iterator_erase),
-        cmocka_unit_test(test_art_iterator_insert),
-        cmocka_unit_test(test_art_shadowed),
-        cmocka_unit_test(test_art_shrink_grow_node48),
-        cmocka_unit_test(test_art_num_leaves_and_reserve),
-        cmocka_unit_test(test_art_find_prefixes),
-        cmocka_unit_test(test_art_frozen_view),
-        cmocka_unit_test(test_art_copy),
-    };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(art_unit) {
+    ROARING_TEST(test_art_simple);
+    ROARING_TEST(test_art_erase_all);
+    ROARING_TEST(test_art_is_empty);
+    ROARING_TEST(test_art_iterator_next);
+    ROARING_TEST(test_art_iterator_prev);
+    ROARING_TEST(test_art_iterator_lower_bound);
+    ROARING_TEST(test_art_lower_bound);
+    ROARING_TEST(test_art_upper_bound);
+    ROARING_TEST(test_art_iterator_erase);
+    ROARING_TEST(test_art_iterator_insert);
+    ROARING_TEST(test_art_shadowed);
+    ROARING_TEST(test_art_shrink_grow_node48);
+    ROARING_TEST(test_art_num_leaves_and_reserve);
+    ROARING_TEST(test_art_find_prefixes);
+    ROARING_TEST(test_art_frozen_view);
+    ROARING_TEST(test_art_copy);
 }

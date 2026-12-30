@@ -16,9 +16,4 @@ DEFINE_TEST(test_non_atomic_refcount) {
     assert_false(croaring_refcount_is_unique(&refcount));
 }
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_non_atomic_refcount),
-    };
-    return cmocka_run_group_tests(tests, NULL, NULL);
-}
+ROARING_SUITE(refcount_unit) { ROARING_TEST(test_non_atomic_refcount); }

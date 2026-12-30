@@ -502,24 +502,20 @@ DEFINE_TEST(shrink_to_fit_failed_realloc_test) {
     array_container_free(B);
 }
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(mini_fuzz_array_container_intersection_inplace),
-        cmocka_unit_test(array_container_intersect_test),
-        cmocka_unit_test(
-            mini_fuzz_recycle_array_container_intersection_inplace),
-        cmocka_unit_test(printf_test),
-        cmocka_unit_test(add_contains_test),
-        cmocka_unit_test(and_or_test),
-        cmocka_unit_test(to_uint32_array_test),
-        cmocka_unit_test(to_uint32_array_small_test),
-        cmocka_unit_test(select_test),
-        cmocka_unit_test(capacity_test),
-        cmocka_unit_test(number_of_runs_test),
-        cmocka_unit_test_teardown(shrink_to_fit_answers_bytes_test,
-                                  test_reset_memory_hook_teardown),
-        cmocka_unit_test_teardown(shrink_to_fit_failed_realloc_test,
-                                  test_reset_memory_hook_teardown)};
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(array_container_unit) {
+    ROARING_TEST(mini_fuzz_array_container_intersection_inplace);
+    ROARING_TEST(array_container_intersect_test);
+    ROARING_TEST(mini_fuzz_recycle_array_container_intersection_inplace);
+    ROARING_TEST(printf_test);
+    ROARING_TEST(add_contains_test);
+    ROARING_TEST(and_or_test);
+    ROARING_TEST(to_uint32_array_test);
+    ROARING_TEST(to_uint32_array_small_test);
+    ROARING_TEST(select_test);
+    ROARING_TEST(capacity_test);
+    ROARING_TEST(number_of_runs_test);
+    ROARING_TEST_WITH_TEARDOWN(shrink_to_fit_answers_bytes_test,
+                               test_reset_memory_hook_teardown);
+    ROARING_TEST_WITH_TEARDOWN(shrink_to_fit_failed_realloc_test,
+                               test_reset_memory_hook_teardown);
 }

@@ -1145,51 +1145,45 @@ DEFINE_TEST(go_fuzzer_reproducers) {
     roaring_bitmap_free(a);
 }
 
-int main() {
-    tellmeall();
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_robust_deserialize1),
-        cmocka_unit_test(test_robust_deserialize2),
-        cmocka_unit_test(test_robust_deserialize3),
-        cmocka_unit_test(test_robust_deserialize4),
-        cmocka_unit_test(test_robust_deserialize5),
-        cmocka_unit_test(test_robust_deserialize6),
-        cmocka_unit_test(test_robust_deserialize7),
-        cmocka_unit_test(deserialize_negative_container_count),
-        cmocka_unit_test(deserialize_huge_container_count),
-        cmocka_unit_test(deserialize_duplicate_keys),
-        cmocka_unit_test(deserialize_unsorted_keys),
-        cmocka_unit_test(deserialize_duplicate_array),
-        cmocka_unit_test(deserialize_unsorted_array),
-        cmocka_unit_test(deserialize_bitset_incorrect_cardinality),
-        cmocka_unit_test(deserialize_run_container_empty),
-        cmocka_unit_test(deserialize_run_container_should_combine),
-        cmocka_unit_test(deserialize_run_container_overlap),
-        cmocka_unit_test(deserialize_run_container_overflow),
-        cmocka_unit_test(
-            deserialize_run_container_incorrect_cardinality_still_allowed),
-        cmocka_unit_test(test_robust_deserialize8),
-        cmocka_unit_test(test_robust_deserialize_invalid_cookie),
-        cmocka_unit_test(test_robust_deserialize_without_cookie),
-        cmocka_unit_test(test_robust_deserialize_bad_bitmap),
-        cmocka_unit_test(deserialize_run_container_end_boundary),
-        cmocka_unit_test(deserialize_offsets_are_ignored),
-        cmocka_unit_test(deserialize_trailing_bytes),
-        cmocka_unit_test(deserialize_non_minimal_run_containers),
-        cmocka_unit_test(serialize_empty_golden_bytes),
-        cmocka_unit_test(serialize_no_offset_threshold_golden_bytes),
-        cmocka_unit_test(serialize_array_bitset_boundary_golden_bytes),
-        cmocka_unit_test(serialize_small_container_counts),
-        cmocka_unit_test(deserialize_back_to_back),
-        cmocka_unit_test(deserialize_unaligned_source),
-        cmocka_unit_test(deserialize_truncation_sweep),
+ROARING_SUITE(robust_deserialization_unit) {
+    ROARING_TEST(test_robust_deserialize1);
+    ROARING_TEST(test_robust_deserialize2);
+    ROARING_TEST(test_robust_deserialize3);
+    ROARING_TEST(test_robust_deserialize4);
+    ROARING_TEST(test_robust_deserialize5);
+    ROARING_TEST(test_robust_deserialize6);
+    ROARING_TEST(test_robust_deserialize7);
+    ROARING_TEST(deserialize_negative_container_count);
+    ROARING_TEST(deserialize_huge_container_count);
+    ROARING_TEST(deserialize_duplicate_keys);
+    ROARING_TEST(deserialize_unsorted_keys);
+    ROARING_TEST(deserialize_duplicate_array);
+    ROARING_TEST(deserialize_unsorted_array);
+    ROARING_TEST(deserialize_bitset_incorrect_cardinality);
+    ROARING_TEST(deserialize_run_container_empty);
+    ROARING_TEST(deserialize_run_container_should_combine);
+    ROARING_TEST(deserialize_run_container_overlap);
+    ROARING_TEST(deserialize_run_container_overflow);
+    ROARING_TEST(deserialize_run_container_incorrect_cardinality_still_allowed);
+    ROARING_TEST(test_robust_deserialize8);
+    ROARING_TEST(test_robust_deserialize_invalid_cookie);
+    ROARING_TEST(test_robust_deserialize_without_cookie);
+    ROARING_TEST(test_robust_deserialize_bad_bitmap);
+    ROARING_TEST(deserialize_run_container_end_boundary);
+    ROARING_TEST(deserialize_offsets_are_ignored);
+    ROARING_TEST(deserialize_trailing_bytes);
+    ROARING_TEST(deserialize_non_minimal_run_containers);
+    ROARING_TEST(serialize_empty_golden_bytes);
+    ROARING_TEST(serialize_no_offset_threshold_golden_bytes);
+    ROARING_TEST(serialize_array_bitset_boundary_golden_bytes);
+    ROARING_TEST(serialize_small_container_counts);
+    ROARING_TEST(deserialize_back_to_back);
+    ROARING_TEST(deserialize_unaligned_source);
+    ROARING_TEST(deserialize_truncation_sweep);
 #if !CROARING_IS_BIG_ENDIAN
-        cmocka_unit_test(frozen_view_too_many_containers),
-        cmocka_unit_test(frozen_view_negative_cases),
-        cmocka_unit_test(frozen_view_corrupted_payload),
+    ROARING_TEST(frozen_view_too_many_containers);
+    ROARING_TEST(frozen_view_negative_cases);
+    ROARING_TEST(frozen_view_corrupted_payload);
 #endif
-        cmocka_unit_test(go_fuzzer_reproducers),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    ROARING_TEST(go_fuzzer_reproducers);
 }

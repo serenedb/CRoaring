@@ -880,48 +880,45 @@ DEFINE_TEST(test_cpp_r64_random_range_ops_vs_set) {
     r.validate();
 }
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_cpp_r64_default_empty),
-        cmocka_unit_test(test_cpp_r64_copy_and_move),
-        cmocka_unit_test(test_cpp_r64_add_remove_contains_clear),
-        cmocka_unit_test(test_cpp_r64_add_remove_checked),
-        cmocka_unit_test(test_cpp_r64_add_remove_range),
-        cmocka_unit_test(test_cpp_r64_contains_range),
-        cmocka_unit_test(test_cpp_r64_construction_helpers),
-        cmocka_unit_test(test_cpp_r64_minmax_equals),
-        cmocka_unit_test(test_cpp_r64_set_ops),
-        cmocka_unit_test(test_cpp_r64_is_subset),
-        cmocka_unit_test(test_cpp_r64_set_op_cardinalities),
-        cmocka_unit_test(test_cpp_r64_rank_select_get_index),
-        cmocka_unit_test(test_cpp_r64_internal_validate),
-        cmocka_unit_test(test_cpp_r64_flip),
-        cmocka_unit_test(test_cpp_r64_iteration),
-        cmocka_unit_test(test_cpp_r64_iterate),
-        cmocka_unit_test(test_cpp_r64_bidirectional),
-        cmocka_unit_test(test_cpp_r64_run_optimize),
-        cmocka_unit_test(test_cpp_r64_remove_run_compression),
-        cmocka_unit_test(test_cpp_r64_shrink_to_fit),
-        cmocka_unit_test(test_cpp_r64_run_compression),
-        cmocka_unit_test(test_cpp_r64_serialization),
-        cmocka_unit_test(test_cpp_r64_serialization_empty),
-        cmocka_unit_test(test_cpp_r64_serialization_containers),
-        cmocka_unit_test(test_cpp_r64_serialization_matches_roaring64map),
-        cmocka_unit_test(test_cpp_r64_deserialize_empty),
-        cmocka_unit_test(test_cpp_r64_deserialize_32bit_vals),
-        cmocka_unit_test(test_cpp_r64_deserialize_spread_vals),
-        cmocka_unit_test(test_cpp_r64_deserialize_high_vals),
-        cmocka_unit_test(test_cpp_r64_deserialize_run_bitset_vals),
+ROARING_SUITE(cpp_roaring64_unit) {
+    ROARING_TEST(test_cpp_r64_default_empty);
+    ROARING_TEST(test_cpp_r64_copy_and_move);
+    ROARING_TEST(test_cpp_r64_add_remove_contains_clear);
+    ROARING_TEST(test_cpp_r64_add_remove_checked);
+    ROARING_TEST(test_cpp_r64_add_remove_range);
+    ROARING_TEST(test_cpp_r64_contains_range);
+    ROARING_TEST(test_cpp_r64_construction_helpers);
+    ROARING_TEST(test_cpp_r64_minmax_equals);
+    ROARING_TEST(test_cpp_r64_set_ops);
+    ROARING_TEST(test_cpp_r64_is_subset);
+    ROARING_TEST(test_cpp_r64_set_op_cardinalities);
+    ROARING_TEST(test_cpp_r64_rank_select_get_index);
+    ROARING_TEST(test_cpp_r64_internal_validate);
+    ROARING_TEST(test_cpp_r64_flip);
+    ROARING_TEST(test_cpp_r64_iteration);
+    ROARING_TEST(test_cpp_r64_iterate);
+    ROARING_TEST(test_cpp_r64_bidirectional);
+    ROARING_TEST(test_cpp_r64_run_optimize);
+    ROARING_TEST(test_cpp_r64_remove_run_compression);
+    ROARING_TEST(test_cpp_r64_shrink_to_fit);
+    ROARING_TEST(test_cpp_r64_run_compression);
+    ROARING_TEST(test_cpp_r64_serialization);
+    ROARING_TEST(test_cpp_r64_serialization_empty);
+    ROARING_TEST(test_cpp_r64_serialization_containers);
+    ROARING_TEST(test_cpp_r64_serialization_matches_roaring64map);
+    ROARING_TEST(test_cpp_r64_deserialize_empty);
+    ROARING_TEST(test_cpp_r64_deserialize_32bit_vals);
+    ROARING_TEST(test_cpp_r64_deserialize_spread_vals);
+    ROARING_TEST(test_cpp_r64_deserialize_high_vals);
+    ROARING_TEST(test_cpp_r64_deserialize_run_bitset_vals);
 #if ROARING_EXCEPTIONS
-        cmocka_unit_test(test_cpp_r64_deserialize_empty_input),
-        cmocka_unit_test(test_cpp_r64_deserialize_size_too_small),
-        cmocka_unit_test(test_cpp_r64_deserialize_invalid_size),
-        cmocka_unit_test(test_cpp_r64_deserialize_key_too_small),
+    ROARING_TEST(test_cpp_r64_deserialize_empty_input);
+    ROARING_TEST(test_cpp_r64_deserialize_size_too_small);
+    ROARING_TEST(test_cpp_r64_deserialize_invalid_size);
+    ROARING_TEST(test_cpp_r64_deserialize_key_too_small);
 #endif
-        cmocka_unit_test(test_cpp_r64_random_vs_set),
-        cmocka_unit_test(test_cpp_r64_random_range_ops_vs_set),
-        cmocka_unit_test(test_cpp_r64_self_aliasing),
-        cmocka_unit_test(test_cpp_r64_run_optimize_recovers_space),
-    };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    ROARING_TEST(test_cpp_r64_random_vs_set);
+    ROARING_TEST(test_cpp_r64_random_range_ops_vs_set);
+    ROARING_TEST(test_cpp_r64_self_aliasing);
+    ROARING_TEST(test_cpp_r64_run_optimize_recovers_space);
 }

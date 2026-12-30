@@ -199,13 +199,9 @@ DEFINE_TEST(test_frozen_golden_files) {
     check_frozen_golden("mixed", 188546, 2, 2, 2);
 }
 
-int main() {
-    tellmeall();
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_deserialize_portable_norun),
-        cmocka_unit_test(test_deserialize_portable_wrun),
-        cmocka_unit_test(test_shared_files_content),
-        cmocka_unit_test(test_frozen_golden_files),
-    };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(format_portability_unit) {
+    ROARING_TEST(test_deserialize_portable_norun);
+    ROARING_TEST(test_deserialize_portable_wrun);
+    ROARING_TEST(test_shared_files_content);
+    ROARING_TEST(test_frozen_golden_files);
 }

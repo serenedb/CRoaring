@@ -2038,53 +2038,47 @@ DEFINE_TEST(array_array_inplace_union_spare_capacity_test) {
     }
 }
 
-int main() {
-    tellmeall();
-
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(array_bitset_and_or_xor_andnot_test),
-        cmocka_unit_test(array_array_inplace_union_spare_capacity_test),
-        cmocka_unit_test(array_bitset_run_lazy_xor_test),
-        cmocka_unit_test(run_xor_test),
-        cmocka_unit_test(run_ixor_test),
-        cmocka_unit_test(run_andnot_test),
-        cmocka_unit_test(run_iandnot_test),
-        cmocka_unit_test(run_array_andnot_bug_test),
-        cmocka_unit_test(array_bitset_ixor_test),
-        cmocka_unit_test(array_bitset_iandnot_test),
-        cmocka_unit_test(array_negation_empty_test),
-        cmocka_unit_test(array_negation_test),
-        cmocka_unit_test(array_negation_range_test1),
-        cmocka_unit_test(array_negation_range_test1a),
-        cmocka_unit_test(array_negation_range_test2),
-        cmocka_unit_test(array_negation_range_test3),
-        cmocka_unit_test(bitset_negation_range_test1),
-        cmocka_unit_test(bitset_negation_range_test2),
-        cmocka_unit_test(bitset_negation_range_inplace_test1),
-        cmocka_unit_test(bitset_negation_range_inplace_test2),
-        cmocka_unit_test(run_negation_range_inplace_test1),
-        cmocka_unit_test(run_negation_range_inplace_test2),
-        cmocka_unit_test(run_negation_range_inplace_test3),
-        cmocka_unit_test(run_negation_range_inplace_test4),
-        cmocka_unit_test(run_negation_range_inplace_test5),
-        cmocka_unit_test(run_negation_range_inplace_test6),
-        cmocka_unit_test(run_negation_range_inplace_test7),
-        cmocka_unit_test(run_negation_range_inplace_test8),
-        cmocka_unit_test(run_negation_range_inplace_test9),
-        cmocka_unit_test(run_negation_range_test1),
-        cmocka_unit_test(run_negation_range_test2),
-        cmocka_unit_test(run_negation_range_test3),
-        cmocka_unit_test(run_negation_range_test4),
-        cmocka_unit_test(run_negation_range_test5),
-        cmocka_unit_test(run_negation_range_test6),
-        cmocka_unit_test(run_negation_range_test7),
-        cmocka_unit_test(run_negation_range_test8),
-        cmocka_unit_test(run_negation_range_test9),
+ROARING_SUITE(mixed_container_unit) {
+    ROARING_TEST(array_bitset_and_or_xor_andnot_test);
+    ROARING_TEST(array_array_inplace_union_spare_capacity_test);
+    ROARING_TEST(array_bitset_run_lazy_xor_test);
+    ROARING_TEST(run_xor_test);
+    ROARING_TEST(run_ixor_test);
+    ROARING_TEST(run_andnot_test);
+    ROARING_TEST(run_iandnot_test);
+    ROARING_TEST(run_array_andnot_bug_test);
+    ROARING_TEST(array_bitset_ixor_test);
+    ROARING_TEST(array_bitset_iandnot_test);
+    ROARING_TEST(array_negation_empty_test);
+    ROARING_TEST(array_negation_test);
+    ROARING_TEST(array_negation_range_test1);
+    ROARING_TEST(array_negation_range_test1a);
+    ROARING_TEST(array_negation_range_test2);
+    ROARING_TEST(array_negation_range_test3);
+    ROARING_TEST(bitset_negation_range_test1);
+    ROARING_TEST(bitset_negation_range_test2);
+    ROARING_TEST(bitset_negation_range_inplace_test1);
+    ROARING_TEST(bitset_negation_range_inplace_test2);
+    ROARING_TEST(run_negation_range_inplace_test1);
+    ROARING_TEST(run_negation_range_inplace_test2);
+    ROARING_TEST(run_negation_range_inplace_test3);
+    ROARING_TEST(run_negation_range_inplace_test4);
+    ROARING_TEST(run_negation_range_inplace_test5);
+    ROARING_TEST(run_negation_range_inplace_test6);
+    ROARING_TEST(run_negation_range_inplace_test7);
+    ROARING_TEST(run_negation_range_inplace_test8);
+    ROARING_TEST(run_negation_range_inplace_test9);
+    ROARING_TEST(run_negation_range_test1);
+    ROARING_TEST(run_negation_range_test2);
+    ROARING_TEST(run_negation_range_test3);
+    ROARING_TEST(run_negation_range_test4);
+    ROARING_TEST(run_negation_range_test5);
+    ROARING_TEST(run_negation_range_test6);
+    ROARING_TEST(run_negation_range_test7);
+    ROARING_TEST(run_negation_range_test8);
+    ROARING_TEST(run_negation_range_test9);
 #if CROARING_SLOW_NEGATION_RANGE_TESTS
-        cmocka_unit_test(run_many_negation_range_tests_simpler_notinplace),
-        cmocka_unit_test(run_many_negation_range_tests_simpler_inplace),
+    ROARING_TEST(run_many_negation_range_tests_simpler_notinplace);
+    ROARING_TEST(run_many_negation_range_tests_simpler_inplace);
 #endif
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
 }

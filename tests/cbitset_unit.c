@@ -360,28 +360,24 @@ DEFINE_TEST(test_contains_all) {
     bitset_free(subset);
 }
 
-int main() {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_set_to_val),
-        cmocka_unit_test(test_construct),
-        cmocka_unit_test(test_union_intersection),
-        cmocka_unit_test(test_iterate),
-        cmocka_unit_test(test_iterate2),
-        cmocka_unit_test(test_next_bits_iterate),
-        cmocka_unit_test(test_max_min),
-        cmocka_unit_test(test_counts),
-        cmocka_unit_test(test_shift_right),
-        cmocka_unit_test(test_shift_left),
-        cmocka_unit_test(test_shift_right_past_size),
-        cmocka_unit_test(test_shift_right_empty),
-        cmocka_unit_test(test_shift_left_empty),
-        cmocka_unit_test(test_shift_left_resize_fails),
-        cmocka_unit_test(test_trim_all_zero),
-        cmocka_unit_test(test_disjoint),
-        cmocka_unit_test(test_intersects),
-        cmocka_unit_test(test_contains_all),
-        cmocka_unit_test(test_contains_all_different_sizes),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(cbitset_unit) {
+    ROARING_TEST(test_set_to_val);
+    ROARING_TEST(test_construct);
+    ROARING_TEST(test_union_intersection);
+    ROARING_TEST(test_iterate);
+    ROARING_TEST(test_iterate2);
+    ROARING_TEST(test_next_bits_iterate);
+    ROARING_TEST(test_max_min);
+    ROARING_TEST(test_counts);
+    ROARING_TEST(test_shift_right);
+    ROARING_TEST(test_shift_left);
+    ROARING_TEST(test_shift_right_past_size);
+    ROARING_TEST(test_shift_right_empty);
+    ROARING_TEST(test_shift_left_empty);
+    ROARING_TEST(test_shift_left_resize_fails);
+    ROARING_TEST(test_trim_all_zero);
+    ROARING_TEST(test_disjoint);
+    ROARING_TEST(test_intersects);
+    ROARING_TEST(test_contains_all);
+    ROARING_TEST(test_contains_all_different_sizes);
 }

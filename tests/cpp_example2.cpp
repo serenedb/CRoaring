@@ -5,7 +5,7 @@
 
 using namespace roaring;
 
-int main() {
+static int run(void) {
     Roaring r1;
     for (uint32_t i = 100; i < 1000; i++) {
         r1.add(i);
@@ -101,3 +101,7 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(cpp_example2) { ROARING_TEST(example); }

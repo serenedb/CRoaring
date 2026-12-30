@@ -1,66 +1,81 @@
-
-if(ROARING_UNSAFE_FROZEN_TESTS)
-  add_compile_definitions(ROARING_UNSAFE_FROZEN_TESTS=1)
+if(NOT TARGET gtest AND ROARING_USE_CPM)
+  CPMAddPackage(
+    NAME googletest
+    GITHUB_REPOSITORY google/googletest
+    GIT_TAG v1.18.0
+    OPTIONS "BUILD_GMOCK OFF" "INSTALL_GTEST OFF"
+  )
 endif()
-add_cpp_test(cpp_unit)
-add_cpp_test(cpp_random_unit)
-add_cpp_test(cpp_roaring64_unit)
-add_cpp_test(cpp_example1)
-add_cpp_test(cpp_example2)
-add_cpp_test(cpp_readme_example)
-add_c_test(c_example1)
-add_c_test(c_readme_example)
-add_c_test(cbitset_unit)
-add_c_test(array_container_unit)
-add_c_test(bitset_container_unit)
-add_c_test(mixed_container_unit)
-add_c_test(run_container_unit)
-add_c_test(toplevel_unit)
-add_c_test(util_unit)
-add_c_test(format_portability_unit)
-add_c_test(refcount_unit)
-target_compile_definitions(refcount_unit PRIVATE
-  CROARING_ATOMIC_IMPL=CROARING_ATOMIC_IMPL_NONE)
-add_c_test(robust_deserialization_unit)
-add_c_test(container_comparison_unit)
-add_c_test(add_offset)
-add_cpp_test(art_unit)
-add_cpp_test(roaring64_unit)
-add_cpp_test(roaring64_serialization)
+if(NOT TARGET gtest)
+  find_package(GTest REQUIRED)
+  set(ROARING_GTEST GTest::gtest)
+else()
+  set(ROARING_GTEST gtest)
+endif()
+
+set(ROARING_TEST_FILES
+  add_offset.c
+  array_container_unit.c
+  art_unit.cpp
+  bitset_container_unit.c
+  c_example1.c
+  c_readme_example.c
+  cbitset_unit.c
+  container_comparison_unit.c
+  cpp_example1.cpp
+  cpp_example2.cpp
+  cpp_random_unit.cpp
+  cpp_readme_example.cpp
+  cpp_roaring64_unit.cpp
+  cpp_unit.cpp
+  format_portability_unit.c
+  mixed_container_unit.c
+  refcount_unit.c
+  roaring64_serialization.cpp
+  roaring64_unit.cpp
+  robust_deserialization_unit.c
+  run_container_unit.c
+  toplevel_unit.c
+  util_unit.c
+)
+if(NOT WIN32)
+  list(APPEND ROARING_TEST_FILES realdata_unit.c)
+endif()
 find_package(Threads)
 if(Threads_FOUND)
-  message(STATUS "Your system supports threads.")
-  add_executable(threads_unit threads_unit.cpp)
-  target_link_libraries(threads_unit PRIVATE roaring Threads::Threads)
-  if(ROARING_SANITIZE_THREADS)
-    # libtsan might be needed
-    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-      message(STATUS "Under Linux, you may need to install libtsan." )
-    endif()
-    target_compile_options(threads_unit PRIVATE -fsanitize=thread -fno-sanitize-recover=all)
-    target_link_options(threads_unit PRIVATE -fsanitize=thread -fno-sanitize-recover=all)
-    message(STATUS "Sanitizing threads.")
-  endif()
-  add_test(threads_unit threads_unit)
-else(Threads_FOUND)
-  message(STATUS "Your system does not support threads.")
-endif(Threads_FOUND)
-
-if (NOT WIN32)
-# We exclude POSIX tests from Microsoft Windows
-add_c_test(realdata_unit)
-# We used to exclude POSIX tests from Visual Studio default build the documented way but this leads to spurious test failures.
-# set_target_properties(realdata_unit PROPERTIES EXCLUDE_FROM_DEFAULT_BUILD 1)
+  list(APPEND ROARING_TEST_FILES threads_unit.cpp)
 endif()
 
+set(suites "")
+foreach(source IN LISTS ROARING_TEST_FILES)
+  get_filename_component(name "${source}" NAME_WE)
+  string(APPEND suites "ROARING_SUITE(${name});\n")
+  if(ROARING_BUILD_C_TESTS_AS_CPP AND source MATCHES "\\.c$")
+    set_source_files_properties(${source} PROPERTIES LANGUAGE CXX)
+  endif()
+endforeach()
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/suites.inc" CONTENT "${suites}")
 
-if(MSVC)
-  add_custom_command(TARGET toplevel_unit POST_BUILD        # Adds a post-build event
-    COMMAND ${CMAKE_COMMAND} -E echo "$<TARGET_FILE:roaring>"
-    COMMAND ${CMAKE_COMMAND} -E echo "$<TARGET_FILE_DIR:toplevel_unit>"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different  # which executes "cmake -E copy_if_different..."
-        "$<TARGET_FILE:roaring>"      # <--this is in-file
-        "$<TARGET_FILE_DIR:toplevel_unit>")                 # <--this is out-file path
+add_library(croaring-test-objects OBJECT gtest.cpp ${ROARING_TEST_FILES})
+target_link_libraries(croaring-test-objects PUBLIC roaring ${ROARING_GTEST})
+target_include_directories(croaring-test-objects PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${PROJECT_SOURCE_DIR}/cpp")
+target_compile_definitions(croaring-test-objects PRIVATE ROARING_EXCEPTIONS=$<BOOL:${ROARING_EXCEPTIONS}>)
+if(ROARING_UNSAFE_FROZEN_TESTS)
+  target_compile_definitions(croaring-test-objects PRIVATE ROARING_UNSAFE_FROZEN_TESTS=1)
+endif()
+set_source_files_properties(refcount_unit.c PROPERTIES COMPILE_DEFINITIONS
+  CROARING_ATOMIC_IMPL=CROARING_ATOMIC_IMPL_NONE)
+if(Threads_FOUND)
+  target_link_libraries(croaring-test-objects PUBLIC Threads::Threads)
+endif()
+if(NOT MSVC)
+  target_compile_options(croaring-test-objects PRIVATE -fexceptions -UNDEBUG)
+endif()
+
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+  add_executable(roaring_tests gtest_main.cpp)
+  target_link_libraries(roaring_tests PRIVATE croaring-test-objects)
+  add_test(NAME roaring_tests COMMAND roaring_tests WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()
 
 get_directory_property(parent_dir PARENT_DIRECTORY)
@@ -70,7 +85,7 @@ configure_file("${parent_dir}/tools/cmake/CTestCustom.cmake" "${CMAKE_BINARY_DIR
 # The amalgamate_demo and amalgamate_demo_cpp do not catch errors from our
 # quick start instructions.
 
-if(BASH_EXECUTABLE)
+if(BASH_EXECUTABLE AND CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
   set(AMALGAMATION_DIR "${CMAKE_BINARY_DIR}/tests/amalgamation")
   file(MAKE_DIRECTORY "${AMALGAMATION_DIR}")
 

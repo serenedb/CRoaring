@@ -276,24 +276,18 @@ DEFINE_TEST(shrink_to_fit_failed_realloc_test) {
     run_container_free(run);
 }
 
-int main() {
-    tellmeall();
-
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(printf_test),
-        cmocka_unit_test(add_contains_test),
-        cmocka_unit_test(and_or_test),
-        cmocka_unit_test(to_uint32_array_test),
-        cmocka_unit_test(select_test),
-        cmocka_unit_test(remove_range_test),
-        cmocka_unit_test_teardown(shrink_to_fit_answers_bytes_test,
-                                  test_reset_memory_hook_teardown),
-        cmocka_unit_test_teardown(
-            shrink_to_fit_emptied_holds_no_more_than_new_test,
-            test_reset_memory_hook_teardown),
-        cmocka_unit_test_teardown(shrink_to_fit_failed_realloc_test,
-                                  test_reset_memory_hook_teardown),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(run_container_unit) {
+    ROARING_TEST(printf_test);
+    ROARING_TEST(add_contains_test);
+    ROARING_TEST(and_or_test);
+    ROARING_TEST(to_uint32_array_test);
+    ROARING_TEST(select_test);
+    ROARING_TEST(remove_range_test);
+    ROARING_TEST_WITH_TEARDOWN(shrink_to_fit_answers_bytes_test,
+                               test_reset_memory_hook_teardown);
+    ROARING_TEST_WITH_TEARDOWN(
+        shrink_to_fit_emptied_holds_no_more_than_new_test,
+        test_reset_memory_hook_teardown);
+    ROARING_TEST_WITH_TEARDOWN(shrink_to_fit_failed_realloc_test,
+                               test_reset_memory_hook_teardown);
 }

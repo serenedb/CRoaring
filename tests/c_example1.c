@@ -7,12 +7,12 @@
 
 #include "test.h"
 
-bool roaring_iterator_sumall(uint32_t value, void *param) {
+static bool roaring_iterator_sumall(uint32_t value, void* param) {
     *(uint32_t *)param += value;
     return true;  // iterate till the end
 }
 
-int main() {
+static int run(void) {
     tellmeall();
     // create a new empty bitmap
     roaring_bitmap_t *r1 = roaring_bitmap_create();
@@ -163,3 +163,7 @@ int main() {
     printf("Success.\n");
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(c_example1) { ROARING_TEST(example); }

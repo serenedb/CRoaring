@@ -1,3 +1,4 @@
+#include "test.h"
 // This file is the "How to use the library? / The C API" example from the
 // project README.md. It is part of the test suite so that the documented
 // example is guaranteed to compile and run. Keep it in sync with the README.
@@ -13,7 +14,7 @@
 #include <roaring/roaring.h>
 #include <roaring/roaring64.h>
 
-int main(void) {
+static int run(void) {
     // --- 32-bit bitmaps ---
     // Create an empty bitmap and add a few values.
     roaring_bitmap_t *bitmap = roaring_bitmap_create();
@@ -60,3 +61,7 @@ int main(void) {
 
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(c_readme_example) { ROARING_TEST(example); }

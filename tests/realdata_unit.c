@@ -860,7 +860,7 @@ bool loadAndCheckAll(const char *dirname, bool copy_on_write) {
     return true;
 }
 
-int main() {
+static int run(void) {
     tellmeall();
 
     char dirbuffer[1024];
@@ -880,3 +880,7 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(realdata_unit) { ROARING_TEST(example); }

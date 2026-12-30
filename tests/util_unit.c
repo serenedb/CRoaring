@@ -402,19 +402,13 @@ DEFINE_TEST(scalar_merges_match_reference) {
     free(in_b);
 }
 
-int main() {
-    tellmeall();
-
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(setandextract_uint16),
-        cmocka_unit_test(setandextract_uint32),
+ROARING_SUITE(util_unit) {
+    ROARING_TEST(setandextract_uint16);
+    ROARING_TEST(setandextract_uint32);
 #if CROARING_IS_X64 && CROARING_COMPILER_SUPPORTS_AVX512
-        cmocka_unit_test(avx512_extract_matches_scalar),
-        cmocka_unit_test(avx512_extract_uint16_sparse_matches_scalar),
+    ROARING_TEST(avx512_extract_matches_scalar);
+    ROARING_TEST(avx512_extract_uint16_sparse_matches_scalar);
 #endif
-        cmocka_unit_test(intersection_extract_matches_scalar),
-        cmocka_unit_test(scalar_merges_match_reference),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    ROARING_TEST(intersection_extract_matches_scalar);
+    ROARING_TEST(scalar_merges_match_reference);
 }

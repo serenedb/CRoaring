@@ -316,33 +316,28 @@ DEFINE_TEST(iterator_skip_backward_run_test) {
     generic_iterator_skip_backward(RUN_CONTAINER_TYPE);
 }
 
-int main() {
-    tellmeall();
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(equal_array_array_test),
-        cmocka_unit_test(equal_bitset_bitset_test),
-        cmocka_unit_test(equal_run_run_test),
-        cmocka_unit_test(equal_array_bitset_test),
-        cmocka_unit_test(equal_bitset_array_test),
-        cmocka_unit_test(equal_array_run_test),
-        cmocka_unit_test(equal_run_array_test),
-        cmocka_unit_test(equal_bitset_run_test),
-        cmocka_unit_test(equal_run_bitset_test),
-        cmocka_unit_test(subset_array_array_test),
-        cmocka_unit_test(subset_bitset_bitset_test),
-        cmocka_unit_test(subset_run_run_test),
-        cmocka_unit_test(subset_array_bitset_test),
-        cmocka_unit_test(subset_array_run_test),
-        cmocka_unit_test(subset_run_array_test),
-        cmocka_unit_test(subset_bitset_run_test),
-        cmocka_unit_test(subset_run_bitset_test),
-        cmocka_unit_test(iterator_skip_array_test),
-        cmocka_unit_test(iterator_skip_bitset_test),
-        cmocka_unit_test(iterator_skip_run_test),
-        cmocka_unit_test(iterator_skip_backward_array_test),
-        cmocka_unit_test(iterator_skip_backward_bitset_test),
-        cmocka_unit_test(iterator_skip_backward_run_test),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+ROARING_SUITE(container_comparison_unit) {
+    ROARING_TEST(equal_array_array_test);
+    ROARING_TEST(equal_bitset_bitset_test);
+    ROARING_TEST(equal_run_run_test);
+    ROARING_TEST(equal_array_bitset_test);
+    ROARING_TEST(equal_bitset_array_test);
+    ROARING_TEST(equal_array_run_test);
+    ROARING_TEST(equal_run_array_test);
+    ROARING_TEST(equal_bitset_run_test);
+    ROARING_TEST(equal_run_bitset_test);
+    ROARING_TEST(subset_array_array_test);
+    ROARING_TEST(subset_bitset_bitset_test);
+    ROARING_TEST(subset_run_run_test);
+    ROARING_TEST(subset_array_bitset_test);
+    ROARING_TEST(subset_array_run_test);
+    ROARING_TEST(subset_run_array_test);
+    ROARING_TEST(subset_bitset_run_test);
+    ROARING_TEST(subset_run_bitset_test);
+    ROARING_TEST(iterator_skip_array_test);
+    ROARING_TEST(iterator_skip_bitset_test);
+    ROARING_TEST(iterator_skip_run_test);
+    ROARING_TEST(iterator_skip_backward_array_test);
+    ROARING_TEST(iterator_skip_backward_bitset_test);
+    ROARING_TEST(iterator_skip_backward_run_test);
 }

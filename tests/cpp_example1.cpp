@@ -2,9 +2,10 @@
 
 #include "roaring/roaring.hh"
 #include "roaring/roaring64map.hh"
+#include "test.h"
 
 using namespace roaring;
-int main() {
+static int run(void) {
     Roaring r1;
     for (uint32_t i = 100; i < 1000; i++) {
         r1.add(i);
@@ -19,3 +20,7 @@ int main() {
     std::cout << "cardinality = " << r2.cardinality() << std::endl;
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(cpp_example1) { ROARING_TEST(example); }

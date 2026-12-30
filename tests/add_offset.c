@@ -262,13 +262,6 @@ static void roaring_add_offset_test(void **state_) {
             NULL, NULL, NULL, NULL, NULL                                  \
     }
 
-#define CONTAINER_ADD_OFFSET_TEST(state)                 \
-    {                                                    \
-        state.test_case.name, container_add_offset_test, \
-            setup_container_add_offset_test,             \
-            teardown_container_add_offset_test, &state   \
-    }
-
 #define ROARING_ADD_OFFSET_TEST_CASE(vals, offset) \
     {                                              \
         {                                          \
@@ -280,21 +273,12 @@ static void roaring_add_offset_test(void **state_) {
             NULL, NULL, NULL, NULL, NULL           \
     }
 
-#define ROARING_ADD_OFFSET_TEST(state)                                       \
-    {                                                                        \
-        state.test_case.name, roaring_add_offset_test,                       \
-            setup_roaring_add_offset_test, teardown_roaring_add_offset_test, \
-            &state                                                           \
-    }
-
-int main() {
-    tellmeall();
-
+ROARING_SUITE(add_offset) {
     static uint16_t range_100_1000[900];
     for (uint16_t i = 0, v = 100; i < 900; i++, v++) {
         range_100_1000[i] = v;
     }
-    container_add_offset_test_state_t container_state[] = {
+    static container_add_offset_test_state_t container_state[] = {
         BITSET_ADD_OFFSET_TEST_CASE(range_100_1000, 123),
         BITSET_ADD_OFFSET_TEST_CASE(range_100_1000, UINT16_MAX),
         BITSET_ADD_OFFSET_TEST_CASE(range_100_1000, UINT16_MAX - 500),
@@ -306,8 +290,8 @@ int main() {
         RUN_ADD_OFFSET_TEST_CASE(range_100_1000, UINT16_MAX - 500),
     };
 
-    uint32_t sparse_bitmap[] = {5580, 33722, 44031, 57276, 83097};
-    uint32_t dense_bitmap[5 + (200000 - 100000) / 4];
+    static uint32_t sparse_bitmap[] = {5580, 33722, 44031, 57276, 83097};
+    static uint32_t dense_bitmap[5 + (200000 - 100000) / 4];
     size_t i, j;
 
     i = 0;
@@ -324,7 +308,7 @@ int main() {
 
     // NB: only add positive offsets, the test function takes care of also
     // running a negative test for that offset.
-    roaring_add_offset_test_state_t roaring_state[50] = {
+    static roaring_add_offset_test_state_t roaring_state[50] = {
         ROARING_ADD_OFFSET_TEST_CASE(sparse_bitmap, 0),
         ROARING_ADD_OFFSET_TEST_CASE(sparse_bitmap, 100),
         ROARING_ADD_OFFSET_TEST_CASE(sparse_bitmap, 25000),
@@ -349,18 +333,19 @@ int main() {
     }
     assert_true(i <= ARRAY_SIZE(roaring_state));
 
-    i = j = 0;
-    struct CMUnitTest
-        tests[ARRAY_SIZE(container_state) + ARRAY_SIZE(roaring_state)];
-    memset(tests, 0, sizeof(tests));
-    for (; i < ARRAY_SIZE(container_state); i++) {
-        struct CMUnitTest test = CONTAINER_ADD_OFFSET_TEST(container_state[i]);
-        tests[i] = test;
+    char name[64];
+    for (j = 0; j < ARRAY_SIZE(container_state); j++) {
+        snprintf(name, sizeof(name), "container_%zu", j);
+        roaring_register_test(
+            suite, name, __FILE__, __LINE__, container_add_offset_test,
+            setup_container_add_offset_test, teardown_container_add_offset_test,
+            &container_state[j]);
     }
-    for (; j < ARRAY_SIZE(roaring_state); i++, j++) {
-        struct CMUnitTest test = ROARING_ADD_OFFSET_TEST(roaring_state[j]);
-        tests[i] = test;
+    for (j = 0; j < i; j++) {
+        snprintf(name, sizeof(name), "bitmap_%zu", j);
+        roaring_register_test(
+            suite, name, __FILE__, __LINE__, roaring_add_offset_test,
+            setup_roaring_add_offset_test, teardown_roaring_add_offset_test,
+            &roaring_state[j]);
     }
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
 }

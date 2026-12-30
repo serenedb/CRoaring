@@ -10,6 +10,7 @@
 #include <roaring/misc/configreport.h>
 #include <roaring/roaring.h>
 
+#include "test.h"
 #include "test_memory_hook.h"
 
 // We are mostly running this test to check for data races using thread
@@ -211,7 +212,7 @@ bool run_shrink_to_fit_race_test() {
     return is_ok;
 }
 
-int main() {
+static int run(void) {
     roaring::misc::tellmeall();
     bool is_ok = run_threads_unit_tests();
     is_ok = run_shrink_to_fit_race_test() && is_ok;
@@ -221,3 +222,7 @@ int main() {
     }
     return is_ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(threads_unit) { ROARING_TEST(example); }

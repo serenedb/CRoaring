@@ -498,7 +498,7 @@ DEFINE_TEST(random_doublecheck_test_64) {
     }
 }
 
-int main() {
+ROARING_SUITE(cpp_random_unit) {
     uint64_t seed = time(nullptr);
     srand(seed);
     printf("Seed:  %" PRIu64 "\n", seed);
@@ -509,15 +509,11 @@ int main() {
     // test edge cases.
     gravity64 = (static_cast<uint64_t>(rand()) << 32) + rand() % 20000 - 10000;
 
-    const struct CMUnitTest tests[] = {
 #if ROARING_EXCEPTIONS
-        cmocka_unit_test(safe_test_lazari),
+    ROARING_TEST(safe_test_lazari);
 #endif
-        cmocka_unit_test(sanity_check_doublechecking),
-        cmocka_unit_test(sanity_check_doublechecking_64),
-        cmocka_unit_test(random_doublecheck_test),
-        cmocka_unit_test(random_doublecheck_test_64),
-    };
-
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    ROARING_TEST(sanity_check_doublechecking);
+    ROARING_TEST(sanity_check_doublechecking_64);
+    ROARING_TEST(random_doublecheck_test);
+    ROARING_TEST(random_doublecheck_test_64);
 }

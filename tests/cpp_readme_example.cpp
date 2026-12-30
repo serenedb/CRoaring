@@ -1,3 +1,4 @@
+#include "test.h"
 // This file is the "How to use the library? / The C++ API" example from the
 // project README.md. It is part of the test suite so that the documented
 // example is guaranteed to compile and run. Keep it in sync with the README.
@@ -14,7 +15,7 @@
 
 using namespace roaring;
 
-int main() {
+static int run(void) {
     // --- 32-bit bitmaps ---
     Roaring r;
     r.add(1);
@@ -49,3 +50,7 @@ int main() {
 
     return EXIT_SUCCESS;
 }
+
+DEFINE_TEST(example) { assert_int_equal(run(), 0); }
+
+ROARING_SUITE(cpp_readme_example) { ROARING_TEST(example); }
