@@ -2,6 +2,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <gtest/gtest-spi.h>
 #include <gtest/gtest.h>
 
 #include "test.h"
@@ -45,6 +46,15 @@ class RoaringTest : public testing::Test {
     roaring_hook_fn teardown_;
     void* state_;
 };
+
+TEST(CroaringAssertions, FailureStopsTheTestAndReportsItsOperands) {
+    EXPECT_NONFATAL_FAILURE(
+        EXPECT_THROW(assert_int_equal(17, 23), testing::AssertionException),
+        "17 != 23 (17 != 23)");
+    EXPECT_NONFATAL_FAILURE(
+        EXPECT_THROW(assert_true(17 > 23), testing::AssertionException),
+        "17 > 23");
+}
 
 }  // namespace
 
